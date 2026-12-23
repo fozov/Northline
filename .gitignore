@@ -1,0 +1,14 @@
+# Dependencies & builds
+node_modules/
+dist/
+dist-release/
+src-tauri/target/
+src-tauri/gen/
+
+# Temporary / local
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+app-icon.png
+mkicon.cjs
