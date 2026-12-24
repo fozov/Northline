@@ -15,6 +15,7 @@ export default defineConfig({
         settings: resolve(__dirname, "settings.html"),
         overlay: resolve(__dirname, "overlay.html"),
         snow: resolve(__dirname, "snow.html"),
+        chat: resolve(__dirname, "chat.html"),
       },
     },
   },
