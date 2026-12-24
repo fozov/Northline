@@ -1,3 +1,5 @@
+<img width="1280" height="480" alt="image" src="https://github.com/user-attachments/assets/4f393023-df37-48f5-9977-6bccb12f33c0" />
+
 # Northline 
 
 **Northline** — быстрый, красивый и полностью открытый динамический остров (Dynamic Island) для Windows 10/11 на стеке **Rust + Tauri v2 + React 19 + Tailwind CSS v4 + Motion**.
