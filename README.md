@@ -1,4 +1,4 @@
-# Northline `v1.0.0-beta`
+# Northline 
 
 **Northline** — быстрый, красивый и полностью открытый динамический остров (Dynamic Island) для Windows 10/11 на стеке **Rust + Tauri v2 + React 19 + Tailwind CSS v4 + Motion**.
 
