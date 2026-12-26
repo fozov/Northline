@@ -28,7 +28,7 @@ Northline
   <a href="https://github.com/fozov/Northline/issues">Сообщить о баге / Идеи</a>
 </p>
 
-https://github.com/user-attachments/assets/7f2f030e-e4c9-468c-94dd-f72aa2c19a4b
+
 
 ---
 
