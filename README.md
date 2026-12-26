@@ -90,5 +90,3 @@ npx tauri build
 ## 📄 Лицензия
 Распространяется под лицензией [MIT](LICENSE).
 
-  - 
-<img width="1280" height="480" alt="image" src="https://github.com/user-attachments/assets/4f393023-df37-48f5-9977-6bccb12f33c0" />
