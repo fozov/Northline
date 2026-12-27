@@ -1,14 +1,16 @@
-# Dependencies & builds
 node_modules/
 dist/
 dist-release/
 src-tauri/target/
 src-tauri/gen/
 
-# Temporary / local
+*.exe
+*.msi
+*.pdb
 *.log
 *.tmp
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
-app-icon.png
-mkicon.cjs

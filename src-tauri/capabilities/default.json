@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "windows": ["main", "settings", "overlay", "snow", "chatmini", "webai-bridge-*", "webai-login-*"],
+  "remote": {
+    "urls": [
+      "https://gemini.google.com/*",
+      "https://chatgpt.com/*",
+      "https://claude.ai/*",
+      "https://chat.deepseek.com/*"
+    ]
+  },
+  "permissions": ["core:default"]
+}
