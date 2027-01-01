@@ -128,7 +128,11 @@ fn hotkeys_apply(app: AppHandle, map: Value) -> Vec<String> {
             let act = action.clone();
             let r = gs.on_shortcut(c, move |app, _sc, ev| {
                 if ev.state() == ShortcutState::Pressed {
-                    let _ = app.emit_to("main", "hotkey", &act);
+                    if act == "hotkeyWake" {
+                        sys::wake_island(app);
+                    } else {
+                        let _ = app.emit_to("main", "hotkey", &act);
+                    }
                 }
             });
             if r.is_err() {

@@ -4,6 +4,7 @@ use std::sync::{atomic::{AtomicU64, Ordering}, Mutex};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
+use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONULL};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, GetKeyState, GetKeyboardLayout, VK_CAPITAL, VK_LBUTTON, VK_RBUTTON};
 use windows::Win32::UI::Shell::{SHQueryUserNotificationState, QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -265,10 +266,29 @@ fn layout_code() -> String {
 
 fn is_fullscreen() -> bool {
     unsafe {
-        match SHQueryUserNotificationState() {
-            Ok(s) => s == QUNS_BUSY || s == QUNS_RUNNING_D3D_FULL_SCREEN || s == QUNS_PRESENTATION_MODE,
-            Err(_) => false,
+        let Ok(state) = SHQueryUserNotificationState() else { return false };
+        if state != QUNS_BUSY && state != QUNS_RUNNING_D3D_FULL_SCREEN && state != QUNS_PRESENTATION_MODE {
+            return false;
         }
+        let foreground = GetForegroundWindow();
+        if foreground.0.is_null() || foreground == GetShellWindow() || IsIconic(foreground).as_bool() {
+            return false;
+        }
+        let mut pid = 0;
+        GetWindowThreadProcessId(foreground, Some(&mut pid));
+        if pid == std::process::id() { return false; }
+
+        let monitor = MonitorFromWindow(foreground, MONITOR_DEFAULTTONULL);
+        if monitor.0.is_null() { return false; }
+        let mut info = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let mut window = RECT::default();
+        if !GetMonitorInfoW(monitor, &mut info).as_bool() || GetWindowRect(foreground, &mut window).is_err() {
+            return false;
+        }
+        // A notification state can linger after Alt+Tab. Check the actual foreground window.
+        let bounds = info.rcMonitor;
+        (window.left - bounds.left).abs() <= 2 && (window.top - bounds.top).abs() <= 2
+            && (window.right - bounds.right).abs() <= 2 && (window.bottom - bounds.bottom).abs() <= 2
     }
 }
 

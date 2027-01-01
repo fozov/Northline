@@ -757,5 +757,11 @@
   "По алфавиту": "Sort lines",
   "Непустые строки": "Nonempty lines",
   "Округлый": "Rounded",
-  "Моно": "Mono"
+  "Моно": "Mono",
+  "Принудительно открыть остров": "Force open the island",
+  "Alt+Enter — быстрый ответ здесь": "Alt+Enter — get a quick answer here",
+  "Приложение, команда или «таймер 5 мин»…": "App, command, or “timer 5 min”…",
+  "Запустить таймер": "Start timer",
+  "Закреплено": "Pinned",
+  "Открыть текущий таймер": "Open running timer"
 }

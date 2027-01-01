@@ -2,12 +2,13 @@ import { tr, locale } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Star, AppWindow, Calculator, Command, CornerDownLeft, FileText, Globe, Sparkles, Terminal } from "lucide-react";
 import { useIsland, st } from "../store";
-import { call, on } from "../ipc";
+import { call, fmtTime, kv, on } from "../ipc";
+import { quickTimer } from "../quickTimer";
 import { calc, fuzzy, swapLayout } from "../util";
 
 interface Item {
   id: string;
-  kind: "cmd" | "app" | "recent" | "calc" | "shell" | "web" | "ai";
+  kind: "cmd" | "favorite" | "app" | "recent" | "calc" | "shell" | "web" | "ai";
   name: string;
   sub?: string;
   path?: string;
@@ -28,6 +29,7 @@ const BUILTINS = (): Item[] => [
   { id: "c-shelf", kind: "cmd", name: tr("Полка файлов"), sub: tr("Вкладка"), run: () => st().open("hotkey", "shelf") },
   { id: "c-text", kind: "cmd", name: tr("Текст-тулзы"), sub: tr("Вкладка"), run: () => st().open("hotkey", "text") },
   { id: "c-chat", kind: "cmd", name: tr("Чат с ИИ"), sub: tr("Вкладка"), run: () => st().open("hotkey", "chat") },
+  { id: "c-timer", kind: "cmd", name: tr("Таймер"), sub: tr("Вкладка"), run: () => st().open("hotkey", "timer") },
   { id: "c-note", kind: "cmd", name: tr("Заметка и таймер"), sub: tr("Вкладка"), run: () => st().open("hotkey", "note") },
   { id: "c-weather", kind: "cmd", name: tr("Погода"), sub: tr("Вкладка"), run: () => st().open("hotkey", "weather") },
   { id: "c-ctrl", kind: "cmd", name: tr("Центр управления"), sub: tr("Вкладка"), run: () => st().open("hotkey", "controls") },
@@ -55,6 +57,7 @@ export function Palette({ onHeight }: { onHeight: (rows: number, ai: boolean) =>
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const launcher = useIsland(x => x.launcher);
+  const timerActive = useIsland(x => x.timer?.running === true);
   function toggleFavorite(path: string, name: string) {
     const list = st().launcher;
     if (list.some(x => x.target === path)) {
@@ -128,15 +131,57 @@ export function Palette({ onHeight }: { onHeight: (rows: number, ai: boolean) =>
       if (!raw) return 1;
       return Math.max(fuzzy(name, raw), swapped && swapped !== raw ? fuzzy(name, swapped) - 5 : -1);
     };
+    const timerRequest = quickTimer(raw);
+    if (timerRequest) {
+      const { ms, label } = timerRequest;
+      return [{
+        id: "timer-command",
+        kind: "cmd",
+        name: timerActive ? tr("Открыть текущий таймер") : `${tr("Запустить таймер")} · ${fmtTime(ms)}${label ? ` · ${label}` : ""}`,
+        run: () => {
+          const island = st();
+          if (!island.timer?.running) {
+            const timer = { label, total: ms, endAt: Date.now() + ms, left: ms, running: true };
+            island.set({ timer });
+            void kv.set("timer", timer);
+          }
+          island.open("hotkey", "timer");
+        },
+      }];
+    }
+    const pinnedTargets = new Set(launcher.map((item) => item.target));
+    for (const pinned of launcher) {
+      const score = scoreOf(pinned.name);
+      if (score <= 0) continue;
+      out.push({
+        score: score + 30,
+        item: {
+          id: "pinned-" + pinned.id,
+          kind: "favorite",
+          path: pinned.target,
+          name: pinned.name,
+          sub: tr("Закреплено"),
+          run: (opts) => {
+            st().close();
+            const path = pinned.target;
+            if (pinned.kind === "url") void call("open_url", { url: path });
+            else if (opts?.reveal) void call("reveal_path", { path });
+            else if (opts?.admin && pinned.kind === "app") void call("open_admin", { path });
+            else void call("open_path", { path });
+          },
+        },
+      });
+    }
     for (const b of BUILTINS()) {
       const sc = scoreOf(b.name);
       if (sc > 0) out.push({ score: sc + (raw ? 10 : 5), item: b });
     }
     for (const a of apps) {
+      if (pinnedTargets.has(a.path)) continue;
       const sc = scoreOf(a.name);
       if (sc > 0) {
         out.push({
-          score: sc + 8 + (!raw && launcher.some(x => x.target === a.path) ? 20 : 0),
+          score: sc + 8,
           item: {
             id: "a-" + a.path,
             kind: "app",
@@ -180,7 +225,7 @@ export function Palette({ onHeight }: { onHeight: (rows: number, ai: boolean) =>
           id: "ai-ask",
           kind: "ai",
           name: `${tr("Спросить ИИ: ")}${raw}`,
-          sub: tr("Tab — быстрый ответ здесь"),
+          sub: tr("Alt+Enter — быстрый ответ здесь"),
           run: () => askAi(raw),
         },
       });
@@ -204,7 +249,7 @@ export function Palette({ onHeight }: { onHeight: (rows: number, ai: boolean) =>
     }
     out.sort((a, b) => b.score - a.score);
     return out.slice(0, 7).map((x) => x.item);
-  }, [q, apps, launcher, recent, s.searchUrl]);
+  }, [q, apps, launcher, recent, s.searchUrl, timerActive]);
 
   useEffect(() => {
     setIdx(0);
@@ -222,6 +267,7 @@ export function Palette({ onHeight }: { onHeight: (rows: number, ai: boolean) =>
 
   const iconFor = (k: Item["kind"]) => {
     switch (k) {
+      case "favorite": return <Star size={16} className="text-accent" />;
       case "app": return <AppWindow size={16} className="text-accent" />;
       case "recent": return <FileText size={16} className="text-ink-2" />;
       case "calc": return <Calculator size={16} className="text-ok" />;
@@ -239,9 +285,10 @@ export function Palette({ onHeight }: { onHeight: (rows: number, ai: boolean) =>
         <input
           autoFocus
           className="flex-1 bg-transparent outline-none text-[16px] placeholder:text-ink-3"
-          placeholder={tr("Приложение, команда, 2+2, > cmd или Tab для ИИ…")}
+          placeholder={tr("Приложение, команда или «таймер 5 мин»…")}
           value={q}
           onChange={(e) => {
+            setIdx(0);
             setQ(e.target.value);
             if (aiMode) {
               if (aiId) call("ai_stop", { id: aiId });
@@ -255,11 +302,11 @@ export function Palette({ onHeight }: { onHeight: (rows: number, ai: boolean) =>
               st().close();
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
-              setIdx((i) => Math.min(items.length - 1, i + 1));
+              setIdx((i) => Math.max(0, Math.min(items.length - 1, i + 1)));
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setIdx((i) => Math.max(0, i - 1));
-            } else if (e.key === "Tab" && q.trim()) {
+            } else if (e.key === "Enter" && e.altKey && q.trim()) {
               e.preventDefault();
               askAi(q.trim());
             } else if (e.key === "Enter") {
@@ -310,7 +357,7 @@ export function Palette({ onHeight }: { onHeight: (rows: number, ai: boolean) =>
                 {it.sub && <span className="text-[11px] text-ink-3 shrink-0">{it.sub}</span>}
                 {i === idx && <CornerDownLeft size={13} className="text-ink-3 shrink-0" />}
               </button>
-              {it.kind === "app" && it.path && (
+              {(it.kind === "app" || it.kind === "favorite") && it.path && (
                 <button className="press p-2 rounded-xl hover:bg-tile-hover text-ink-2 aria-pressed:text-amber-400"
                   aria-pressed={launcher.some(x => x.target === it.path)}
                   title={launcher.some(x => x.target === it.path) ? tr("Убрать с главной") : tr("Закрепить на главной")}

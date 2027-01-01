@@ -1,10 +1,10 @@
-![Northline — динамический остров в золотом и синем свете](docs/media/northline-cover.png)
+[![Northline 2.1 — новые функции](docs/media/northline-2.1.0-poster.jpg)](https://github.com/fozov/Northline/releases/download/v2.1.0/Northline-2.1.0-Loop.mp4)
 
 # Northline
 
 Динамический остров с открытым исходным кодом для Windows 10 и 11. Управляйте музыкой, быстро находите скопированный текст и передавайте файлы между компьютером и телефоном из одной панели.
 
-**[Скачать Northline 2.0.3 для Windows x64](https://github.com/fozov/Northline/releases/download/v2.0.3/Northline-Setup-v2.0.3.exe)** · [Что нового](docs/releases/2.0.3.md) · [Все версии](https://github.com/fozov/Northline/releases)
+**[Скачать Northline 2.1.0 для Windows x64](https://github.com/fozov/Northline/releases/download/v2.1.0/Northline-Setup-v2.1.0.exe)** · [Что нового](docs/releases/2.1.0.md) · [Все версии](https://github.com/fozov/Northline/releases)
 
 ## Возможности
 
@@ -17,9 +17,24 @@
 
 [Посмотреть проморолик](https://github.com/user-attachments/assets/7f2f030e-e4c9-468c-94dd-f72aa2c19a4b)
 
-## Что нового в 2.0.3
+## Что нового в 2.1.0
 
-Если остров скрыт после игры, щёлкните по значку Northline в трее или выберите **«Открыть Northline»**. Команда раскрывает остров даже при активном полноэкранном статусе. Если интерфейс не отвечает на запрос, приложение попытается перезагрузить его и повторить открытие.
+| Задача | Как сделать |
+| --- | --- |
+| Запустить таймер с подписью | Откройте палитру через **Alt + Space** и введите **таймер 15 мин: Чтение** |
+| Открыть закреплённый файл, папку или сайт | Откройте палитру и выберите нужный пункт со звездой |
+| Вернуть остров после игры | Нажмите **Ctrl + Alt + Shift + N** или щёлкните по значку Northline в трее |
+
+<details>
+<summary>Посмотреть зацикленную демонстрацию</summary>
+
+![Таймер из палитры, закреплённые элементы и возврат острова](docs/media/northline-2.1.0-loop.webp)
+
+[Скачать ролик в Full HD](https://github.com/fozov/Northline/releases/download/v2.1.0/Northline-2.1.0-Loop.mp4)
+
+</details>
+
+Горячую клавишу восстановления можно изменить в настройках. В палитре **Alt + Enter** запускает быстрый запрос к ИИ, а **Tab** перемещает фокус по элементам интерфейса.
 
 ## Исходный код
 

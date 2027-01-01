@@ -112,6 +112,7 @@ export const DEFAULTS = {
   hotkeyArea: "Ctrl+Alt+Shift+S",
   hotkeyClipboard: "Ctrl+Alt+Shift+V",
   hotkeyToggle: "",
+  hotkeyWake: "Ctrl+Alt+Shift+N",
   hotkeyScreen: "",
   hotkeyOcr: "",
   hotkeyQr: "",
@@ -130,6 +131,7 @@ export type Settings = typeof DEFAULTS;
 export const HOTKEYS: [keyof Settings, string][] = [
   ["hotkeyPalette", tr("Палитра команд")],
   ["hotkeyToggle", tr("Открыть / закрыть остров")],
+  ["hotkeyWake", tr("Принудительно открыть остров")],
   ["hotkeyArea", tr("Скриншот области")],
   ["hotkeyScreen", tr("Скриншот экрана")],
   ["hotkeyOcr", tr("Текст с экрана (OCR)")],
